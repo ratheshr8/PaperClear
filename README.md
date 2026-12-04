@@ -11,6 +11,7 @@ Many Play Store scanners route pages through remote servers. PaperClear does not
 3. **Enhance** for print: Color, Grayscale, or high-contrast Print B&W
 4. **Stack pages** into one scan session
 5. **Export** a printable PDF to `Downloads/PaperClear`, or a PNG to `Pictures/PaperClear`
+6. **Share** the PDF or page image to WhatsApp, Drive, Email, and other apps via the system share sheet
 
 ## Privacy guarantees (code-level)
 

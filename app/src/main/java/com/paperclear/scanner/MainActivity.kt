@@ -33,13 +33,16 @@ class MainActivity : ComponentActivity() {
                             pages = state.pages,
                             isProcessing = state.isProcessing,
                             statusMessage = state.statusMessage,
+                            pendingShare = state.pendingShare,
                             onDismissMessage = viewModel::dismissMessage,
+                            onShareConsumed = viewModel::consumeShare,
                             onOpenCamera = viewModel::openCamera,
                             onImportUri = viewModel::onGalleryPicked,
                             onEditPage = viewModel::editPage,
                             onDeletePage = viewModel::deletePage,
                             onClearSession = viewModel::clearSession,
                             onExportPdf = viewModel::exportPdf,
+                            onSharePdf = viewModel::sharePdf,
                             onOpenPrivacy = viewModel::openPrivacy
                         )
 
@@ -56,13 +59,16 @@ class MainActivity : ComponentActivity() {
                                     pages = state.pages,
                                     isProcessing = state.isProcessing,
                                     statusMessage = state.statusMessage,
+                                    pendingShare = state.pendingShare,
                                     onDismissMessage = viewModel::dismissMessage,
+                                    onShareConsumed = viewModel::consumeShare,
                                     onOpenCamera = viewModel::openCamera,
                                     onImportUri = viewModel::onGalleryPicked,
                                     onEditPage = viewModel::editPage,
                                     onDeletePage = viewModel::deletePage,
                                     onClearSession = viewModel::clearSession,
                                     onExportPdf = viewModel::exportPdf,
+                                    onSharePdf = viewModel::sharePdf,
                                     onOpenPrivacy = viewModel::openPrivacy
                                 )
                             } else {
@@ -72,6 +78,7 @@ class MainActivity : ComponentActivity() {
                                     mode = state.draftMode,
                                     preview = state.draftPreview,
                                     isProcessing = state.isProcessing,
+                                    pendingShare = state.pendingShare,
                                     onBack = viewModel::goHome,
                                     onCornerMove = viewModel::updateCorner,
                                     onModeChange = viewModel::setEnhanceMode,
@@ -79,7 +86,9 @@ class MainActivity : ComponentActivity() {
                                     onAutoDetect = viewModel::autoDetectCorners,
                                     onResetCorners = viewModel::resetCorners,
                                     onAccept = viewModel::acceptPage,
-                                    onExportPng = viewModel::exportCurrentPng
+                                    onExportPng = viewModel::exportCurrentPng,
+                                    onSharePreview = viewModel::shareCurrentPreview,
+                                    onShareConsumed = viewModel::consumeShare
                                 )
                             }
                         }

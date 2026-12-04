@@ -17,6 +17,7 @@ import com.paperclear.scanner.data.ScanDestination
 import com.paperclear.scanner.data.ScannedPage
 import com.paperclear.scanner.export.DocumentExporter
 import com.paperclear.scanner.export.ExportResult
+import com.paperclear.scanner.export.SharePayload
 import com.paperclear.scanner.processing.DocumentProcessor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +38,8 @@ data class ScanUiState(
     val editingPageId: String? = null,
     val isProcessing: Boolean = false,
     val statusMessage: String? = null,
-    val lastExport: ExportResult? = null
+    val lastExport: ExportResult? = null,
+    val pendingShare: SharePayload? = null
 )
 
 class ScanViewModel(application: Application) : AndroidViewModel(application) {
@@ -58,6 +60,8 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dismissMessage() = _state.update { it.copy(statusMessage = null, lastExport = null) }
+
+    fun consumeShare() = _state.update { it.copy(pendingShare = null) }
 
     fun onCaptureSaved(file: File) {
         viewModelScope.launch {
@@ -301,6 +305,62 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         isProcessing = false,
                         statusMessage = "Export failed: ${e.message ?: "unknown error"}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun sharePdf() {
+        val pages = _state.value.pages
+        if (pages.isEmpty()) {
+            _state.update { it.copy(statusMessage = "Add at least one page first") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(isProcessing = true, statusMessage = "Preparing share…") }
+            try {
+                val payload = withContext(Dispatchers.IO) {
+                    DocumentExporter.prepareSharePdf(getApplication(), pages)
+                }
+                _state.update {
+                    it.copy(
+                        isProcessing = false,
+                        pendingShare = payload,
+                        statusMessage = null
+                    )
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        isProcessing = false,
+                        statusMessage = "Share failed: ${e.message ?: "unknown error"}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun shareCurrentPreview() {
+        val preview = _state.value.draftPreview ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(isProcessing = true, statusMessage = "Preparing share…") }
+            try {
+                val payload = withContext(Dispatchers.IO) {
+                    DocumentExporter.prepareSharePng(getApplication(), preview)
+                }
+                _state.update {
+                    it.copy(
+                        isProcessing = false,
+                        pendingShare = payload,
+                        statusMessage = null
+                    )
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        isProcessing = false,
+                        statusMessage = "Share failed: ${e.message ?: "unknown error"}"
                     )
                 }
             }

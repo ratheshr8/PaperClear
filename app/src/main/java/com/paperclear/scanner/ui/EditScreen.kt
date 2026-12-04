@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,6 +62,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.paperclear.scanner.data.EnhanceMode
 import com.paperclear.scanner.data.Quad
+import com.paperclear.scanner.export.SharePayload
 import kotlin.math.hypot
 import kotlin.math.min
 
@@ -72,6 +74,7 @@ fun EditScreen(
     mode: EnhanceMode,
     preview: Bitmap?,
     isProcessing: Boolean,
+    pendingShare: SharePayload?,
     onBack: () -> Unit,
     onCornerMove: (index: Int, point: PointF) -> Unit,
     onModeChange: (EnhanceMode) -> Unit,
@@ -79,8 +82,11 @@ fun EditScreen(
     onAutoDetect: () -> Unit,
     onResetCorners: () -> Unit,
     onAccept: () -> Unit,
-    onExportPng: () -> Unit
+    onExportPng: () -> Unit,
+    onSharePreview: () -> Unit,
+    onShareConsumed: () -> Unit
 ) {
+    ShareLaunchEffect(pendingShare = pendingShare, onConsumed = onShareConsumed)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -91,6 +97,12 @@ fun EditScreen(
                     }
                 },
                 actions = {
+                    IconButton(
+                        onClick = onSharePreview,
+                        enabled = preview != null && !isProcessing
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = "Share")
+                    }
                     IconButton(onClick = onExportPng) {
                         Icon(Icons.Default.Image, contentDescription = "Save PNG")
                     }
@@ -199,6 +211,16 @@ fun EditScreen(
                 Icon(Icons.Default.Check, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Add page to scan")
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onSharePreview,
+                enabled = !isProcessing && preview != null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Share page to other apps")
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -62,6 +63,7 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import com.paperclear.scanner.data.ScannedPage
+import com.paperclear.scanner.export.SharePayload
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
@@ -69,13 +71,16 @@ fun HomeScreen(
     pages: List<ScannedPage>,
     isProcessing: Boolean,
     statusMessage: String?,
+    pendingShare: SharePayload?,
     onDismissMessage: () -> Unit,
+    onShareConsumed: () -> Unit,
     onOpenCamera: () -> Unit,
     onImportUri: (android.net.Uri) -> Unit,
     onEditPage: (String) -> Unit,
     onDeletePage: (String) -> Unit,
     onClearSession: () -> Unit,
     onExportPdf: () -> Unit,
+    onSharePdf: () -> Unit,
     onOpenPrivacy: () -> Unit
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -91,6 +96,7 @@ fun HomeScreen(
         snackbar.showSnackbar(message)
         onDismissMessage()
     }
+    ShareLaunchEffect(pendingShare = pendingShare, onConsumed = onShareConsumed)
 
     Scaffold(
         topBar = {
@@ -201,6 +207,16 @@ fun HomeScreen(
                             Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text("Save printable PDF")
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedButton(
+                            onClick = onSharePdf,
+                            enabled = !isProcessing,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Share PDF to other apps")
                         }
                     }
                     Spacer(Modifier.height(32.dp))

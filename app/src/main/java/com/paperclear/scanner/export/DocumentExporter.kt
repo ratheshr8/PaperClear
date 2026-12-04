@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.FileProvider
 import com.paperclear.scanner.data.ScannedPage
 import java.io.File
 import java.io.FileOutputStream
@@ -22,13 +23,71 @@ data class ExportResult(
     val mimeType: String
 )
 
+data class SharePayload(
+    val uri: Uri,
+    val mimeType: String,
+    val displayName: String,
+    val chooserTitle: String
+)
+
 object DocumentExporter {
 
     fun exportPdf(context: Context, pages: List<ScannedPage>): ExportResult {
         require(pages.isNotEmpty()) { "Nothing to export" }
         val name = "PaperClear_${timestamp()}.pdf"
-        val pdf = PdfDocument()
+        val uri = writeBytes(context, name, "application/pdf") { out ->
+            writePdf(pages, out)
+        }
+        return ExportResult(uri, name, pages.size, "application/pdf")
+    }
 
+    fun exportPng(context: Context, page: ScannedPage): ExportResult {
+        val name = "PaperClear_${timestamp()}.png"
+        val uri = writeBytes(context, name, "image/png") { out ->
+            page.processedBitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return ExportResult(uri, name, 1, "image/png")
+    }
+
+    fun prepareSharePdf(context: Context, pages: List<ScannedPage>): SharePayload {
+        require(pages.isNotEmpty()) { "Nothing to share" }
+        val name = "PaperClear_${timestamp()}.pdf"
+        val file = File(context.cacheDir, name)
+        FileOutputStream(file).use { writePdf(pages, it) }
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+        return SharePayload(
+            uri = uri,
+            mimeType = "application/pdf",
+            displayName = name,
+            chooserTitle = "Share scan PDF"
+        )
+    }
+
+    fun prepareSharePng(context: Context, bitmap: Bitmap): SharePayload {
+        val name = "PaperClear_${timestamp()}.png"
+        val file = File(context.cacheDir, name)
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+        return SharePayload(
+            uri = uri,
+            mimeType = "image/png",
+            displayName = name,
+            chooserTitle = "Share scan image"
+        )
+    }
+
+    private fun writePdf(pages: List<ScannedPage>, out: java.io.OutputStream) {
+        val pdf = PdfDocument()
         pages.forEachIndexed { index, page ->
             val bitmap = page.processedBitmap
             // Fit on A4 @ ~150 DPI (1240 x 1754) while preserving aspect.
@@ -55,20 +114,8 @@ object DocumentExporter {
             )
             pdf.finishPage(pdfPage)
         }
-
-        val uri = writeBytes(context, name, "application/pdf") { out ->
-            pdf.writeTo(out)
-        }
+        pdf.writeTo(out)
         pdf.close()
-        return ExportResult(uri, name, pages.size, "application/pdf")
-    }
-
-    fun exportPng(context: Context, page: ScannedPage): ExportResult {
-        val name = "PaperClear_${timestamp()}.png"
-        val uri = writeBytes(context, name, "image/png") { out ->
-            page.processedBitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        }
-        return ExportResult(uri, name, 1, "image/png")
     }
 
     private fun writeBytes(
