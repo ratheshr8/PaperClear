@@ -17,3 +17,7 @@ bin/
 gen/
 out/
 .kotlin/
+
+keystore/
+*.jks
+*.keystore
